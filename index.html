@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The official Elevate Studios blog. Development updates, announcements, tutorials and project news.">
+    <title>Blog | Elevate Studios</title>
+
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="stylesheet" href="assets/blog.css">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="nav-content">
+        <a href="https://elevatestudios.au/" class="brand">
+            <img src="assets/logo.png" alt="Elevate Studios">
+            <span>Elevate<span class="blue-text">Studios</span></span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="https://elevatestudios.au/">Home</a>
+            <a href="#articles" class="active">Blog</a>
+            <a href="https://elevatestudios.au/#contact">Contact</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <section class="blog-hero">
+        <div class="container">
+            <p class="eyebrow">THE ELEVATE STUDIOS JOURNAL</p>
+            <h1>Ideas, updates & <span class="blue-text">insights.</span></h1>
+            <p class="hero-description">
+                News, development updates, project announcements and
+                insights from across Elevate Studios.
+            </p>
+
+            <a href="#articles" class="button button-primary">
+                Explore articles <span>↗</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="section" id="articles">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">FROM THE STUDIO</p>
+                    <h2>Recent <span class="blue-text">articles.</span></h2>
+                    <p>Explore the latest news and updates from Elevate Studios.</p>
+                </div>
+            </div>
+
+            <div class="blog-controls">
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="blogSearch"
+                        placeholder="Search articles..."
+                        aria-label="Search articles"
+                    >
+                </div>
+
+                <div class="tag-filters" id="tagFilters">
+                    <button class="filter-btn active" data-tag="all">All articles</button>
+                </div>
+            </div>
+
+            <div class="blog-grid" id="blogGrid"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <h3>No articles found</h3>
+                <p>Try another search or select a different tag.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="newsletter-note">
+        <div class="container">
+            <p class="eyebrow">STAY IN THE LOOP</p>
+            <h2>More from <span class="blue-text">Elevate.</span></h2>
+            <p>
+                Keep up with new projects, announcements and development
+                updates as they happen.
+            </p>
+            <a href="https://elevatestudios.au/" class="text-link">
+                Visit Elevate Studios ↗
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-content">
+        <p>© 2026 Elevate Studios. Created by Aglowbadge.</p>
+        <div class="footer-links">
+            <a href="https://elevatestudios.au/">Home</a>
+            <a href="#articles">Blog</a>
+            <a href="https://elevatestudios.au/#contact">Contact</a>
+        </div>
+    </div>
+</footer>
+
+<script src="assets/blog-data.js"></script>
+<script>
+    const blogGrid = document.getElementById("blogGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("blogSearch");
+    const tagFilters = document.getElementById("tagFilters");
+
+    let activeTag = "all";
+
+    const allTags = [...new Set(
+        blogPosts.flatMap(post => post.tags)
+    )];
+
+    allTags.forEach(tag => {
+        const button = document.createElement("button");
+        button.className = "filter-btn";
+        button.dataset.tag = tag;
+        button.textContent = tag;
+
+        button.addEventListener("click", () => {
+            activeTag = tag;
+            updateFilters();
+            renderPosts();
+        });
+
+        tagFilters.appendChild(button);
+    });
+
+    tagFilters.querySelector('[data-tag="all"]').addEventListener("click", () => {
+        activeTag = "all";
+        updateFilters();
+        renderPosts();
+    });
+
+    function updateFilters() {
+        tagFilters.querySelectorAll(".filter-btn").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.tag === activeTag
+            );
+        });
+    }
+
+    function renderPosts() {
+        const search = searchInput.value.toLowerCase().trim();
+
+        const filteredPosts = [...blogPosts]
+            .sort((a, b) => new Date(b.date) - new Date(a.date))
+            .filter(post => {
+                const matchesTag =
+                    activeTag === "all" || post.tags.includes(activeTag);
+
+                const searchable = [
+                    post.title,
+                    post.excerpt,
+                    post.author,
+                    ...post.tags
+                ].join(" ").toLowerCase();
+
+                return matchesTag && searchable.includes(search);
+            });
+
+        blogGrid.innerHTML = "";
+
+        filteredPosts.forEach(post => {
+            const card = document.createElement("article");
+            card.className = "blog-card";
+
+            const tags = post.tags.map(tag =>
+                `<span class="tag">${escapeHTML(tag)}</span>`
+            ).join("");
+
+            card.innerHTML = `
+                <a class="card-link" href="${escapeHTML(post.url)}">
+                    <div class="card-content">
+                        <div class="card-tags">${tags}</div>
+                        <h3>${escapeHTML(post.title)}</h3>
+                        <p class="card-excerpt">${escapeHTML(post.excerpt)}</p>
+                        <div class="card-meta">
+                            <span>Created by: ${escapeHTML(post.author)}</span>
+                            <span>Date: ${formatDate(post.date)}</span>
+                        </div>
+                        <span class="read-more">Read article <span>↗</span></span>
+                    </div>
+                </a>
+            `;
+
+            blogGrid.appendChild(card);
+        });
+
+        emptyState.hidden = filteredPosts.length !== 0;
+    }
+
+    function formatDate(date) {
+        return new Date(date + "T12:00:00").toLocaleDateString("en-AU", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    searchInput.addEventListener("input", renderPosts);
+
+    renderPosts();
+</script>
+
+</body>
+</html>
