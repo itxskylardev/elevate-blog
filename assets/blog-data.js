@@ -36,6 +36,15 @@ const blogPosts = [
     date: "2026-12-01",
     tags: ["Announcements", "Development", "Studio News"],
     url: "posts/fresh-starts-development.html"
+},
+
+{
+    title: "Cyber Attacks and protecting yourself!",
+    excerpt: "Understanding cybercrime, Australian legislation, and the importance of protecting your personal information in an increasingly digital world.",
+    author: "Jett Pollitt",
+    date: "2026-12-11",
+    tags: ["Real-Life News", "Cyber Safety", "Tips"],
+    url: "posts/cyber-attacks-and-protecting-ys.html"
 }
 
 
